@@ -219,45 +219,45 @@ def make_fig1_block_diagram() -> None:
                     ha="center", va="center", fontsize=8.0, color=color, fontweight="bold",
                     bbox=dict(boxstyle="round,pad=0.12", facecolor="#FFFFFF", edgecolor="none", alpha=0.85))
 
-    ax.text(7.2, 4.42, "Arquitectura del Lazo Cerrado Digital 2-DOF con Filtrado DSP (20 Hz)",
+    ax.text(7.2, 4.42, "2-DOF Digital Closed-Loop Architecture with DSP Filtering (20 Hz)",
             ha="center", va="center", fontsize=12.5, fontweight="bold", color=NAVY)
 
-    # Rama directa superior
-    box(0.2, 2.50, 1.75, 1.02, "Referencia", "r[k]: Senoidal 0.35 Hz\nθ_ref = 0°", fc="#FEF3C7", ec=AMBER, tc="#92400E")
+    # Forward path
+    box(0.2, 2.50, 1.75, 1.02, "Reference", "r[k]: Sine 0.35 Hz\nθ_ref = 0°", fc="#FEF3C7", ec=AMBER, tc="#92400E")
     s_x, s_y = 2.85, 3.01
     ax.add_patch(Circle((s_x, s_y), 0.24, facecolor="#FFFFFF", edgecolor=NAVY, linewidth=1.6))
     ax.text(s_x, s_y, "Σ", ha="center", va="center", fontsize=11, fontweight="bold", color=NAVY)
     ax.text(s_x - 0.36, s_y + 0.21, "+", fontsize=10, fontweight="bold", color=EMERALD)
     ax.text(s_x + 0.20, s_y - 0.36, "−", fontsize=11, fontweight="bold", color=CORAL)
 
-    box(3.75, 2.50, 1.85, 1.02, "Banda Muerta", "Continua ±2.0 mm\n(±20 u., sin escalón)", fc="#F1F5F9", ec=SLATE, tc="#1E293B")
-    box(6.30, 2.50, 2.25, 1.02, "PID Discreto + Mezcla", "20 Hz · D en medida\nAntisaturación · 58% ± u_a", fc="#E0F2FE", ec=NAVY, tc=NAVY)
-    box(9.25, 2.50, 1.75, 1.02, "Actuadores ESC", "LEDC 50 Hz (16 bits)\nGPIO25/26 · 200 µs/s", fc="#EDE9FE", ec=VIOLET, tc=VIOLET)
-    box(11.70, 2.50, 1.85, 1.02, "Planta 2-DOF", "Bicóptero en Riel\n20 cm · m = 0.40 kg", fc="#DCFCE7", ec=EMERALD, tc=EMERALD)
+    box(3.75, 2.50, 1.85, 1.02, "Deadband", "Continuous ±2.0 mm\n(±20 u., stepless)", fc="#F1F5F9", ec=SLATE, tc="#1E293B")
+    box(6.30, 2.50, 2.25, 1.02, "Discrete PID + Mixer", "20 Hz · D on measurement\nAnti-windup · 58% ± u_a", fc="#E0F2FE", ec=NAVY, tc=NAVY)
+    box(9.25, 2.50, 1.75, 1.02, "ESC Actuators", "LEDC 50 Hz (16-bit)\nGPIO25/26 · 200 µs/s", fc="#EDE9FE", ec=VIOLET, tc=VIOLET)
+    box(11.70, 2.50, 1.85, 1.02, "2-DOF Plant", "Bicopter on Rail\n20 cm · m = 0.40 kg", fc="#DCFCE7", ec=EMERALD, tc=EMERALD)
 
     arrow(2.00, 3.01, s_x - 0.24, 3.01, "r[k]", ty=0.26)
     arrow(s_x + 0.24, 3.01, 3.70, 3.01, "e[k]", ty=0.26)
-    arrow(5.65, 3.01, 6.25, 3.01, "e_bm", ty=0.26)
-    arrow(8.60, 3.01, 9.20, 3.01, "u_I, u_D", ty=0.26)
+    arrow(5.65, 3.01, 6.25, 3.01, "e_db", ty=0.26)
+    arrow(8.60, 3.01, 9.20, 3.01, "u_L, u_R", ty=0.26)
     arrow(11.05, 3.01, 11.65, 3.01, "PWM", ty=0.26)
 
-    # Salida
+    # Output
     arrow(13.60, 3.01, 14.25, 3.01, "", color=EMERALD)
     ax.text(14.00, 3.33, "z(t), θ(t)", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=EMERALD)
 
-    # Rama de realimentación
-    box(9.25, 0.58, 2.75, 1.02, "Sensores I²C (100 kHz)", "VL53L0X (0x29, ~10.6 Hz)\nBNO055 IMUPLUS (0x28, 20 Hz)", fc="#FFF1F2", ec=CORAL, tc=CORAL)
-    box(4.65, 0.58, 3.35, 1.02, "Bloque DSP Ganador", "ToF: Mediana3 + Butter2 (fc = 1.5 Hz)\nIMU: EMA ligero (α = 0.70)", fc="#CCFBF1", ec=TEAL, tc=TEAL)
+    # Feedback path
+    box(9.25, 0.58, 2.75, 1.02, "I²C Sensors (100 kHz)", "VL53L0X (0x29, ~10.6 Hz)\nBNO055 IMUPLUS (0x28, 20 Hz)", fc="#FFF1F2", ec=CORAL, tc=CORAL)
+    box(4.65, 0.58, 3.35, 1.02, "Winning DSP Block", "ToF: Median3 + Butter2 (fc = 1.5 Hz)\nIMU: Light EMA (α = 0.70)", fc="#CCFBF1", ec=TEAL, tc=TEAL)
 
     ax.plot([13.95, 13.95, 12.05], [3.01, 1.09, 1.09], color=CORAL, lw=1.45)
     arrow(12.25, 1.09, 12.05, 1.09, color=CORAL)
-    arrow(9.20, 1.09, 8.05, 1.09, "z_cruda, θ_crudo", ty=0.26, color=CORAL)
+    arrow(9.20, 1.09, 8.05, 1.09, "z_raw, θ_raw", ty=0.26, color=CORAL)
     ax.plot([4.60, s_x], [1.09, 1.09], color=TEAL, lw=1.5)
     arrow(s_x, 1.09, s_x, s_y - 0.24, "y_filt[k]", tx=-0.52, color=TEAL)
 
     ax.text(
         7.2, 0.14,
-        "Supervisión de seguridad activa en ESP32: Latido HB > 350 ms · Frescura de sensores < 200 ms · Paro inmediato STOP / Esc / Espacio",
+        "Active safety supervision on ESP32: Heartbeat HB > 350 ms · Sensor freshness < 200 ms · Immediate STOP / Esc / Space",
         ha="center", va="center", fontsize=8.1, color=SLATE, style="italic"
     )
     save_fig(fig, "fig1_diagrama_retroalimentado")
@@ -288,8 +288,8 @@ def make_fig2_fft_noise(baseline: dict[str, np.ndarray]) -> dict:
     bands = [
         ("0–1 Hz", 0.0, 1.0, "#DCFCE7"),
         ("1–2 Hz", 1.0, 2.0, "#FEF3C7"),
-        ("2–5 Hz\n(Ruido medio)", 2.0, 5.0, "#FFEDD5"),
-        ("5–10 Hz\n(Alta frec.)", 5.0, 10.01, "#FEE2E2"),
+        ("2–5 Hz\n(Mid noise)", 2.0, 5.0, "#FFEDD5"),
+        ("5–10 Hz\n(High freq.)", 5.0, 10.01, "#FEE2E2"),
     ]
     band_pcts = {}
     for label, flo, fhi, _ in bands:
@@ -297,15 +297,15 @@ def make_fig2_fft_noise(baseline: dict[str, np.ndarray]) -> dict:
         band_pcts[label.splitlines()[0]] = round(float(np.sum(psd[m]) / tot * 100.0), 2)
 
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.8, 4.55))
-    ax1.plot(t, raw_mm, color=SLATE, lw=1.1, alpha=0.85, label="ToF crudo (mm)")
-    ax1.plot(t, ideal_mm, color=NAVY, lw=1.8, ls="--", label="Trayectoria suavizada")
+    ax1.plot(t, raw_mm, color=SLATE, lw=1.1, alpha=0.85, label="Raw ToF (mm)")
+    ax1.plot(t, ideal_mm, color=NAVY, lw=1.8, ls="--", label="Smoothed trajectory")
     if len(idx_5):
-        ax1.scatter(t[idx_5], raw_mm[idx_5], color=AMBER, s=26, zorder=4, label=f"Saltos 5–10 mm ({len(idx_5)})")
+        ax1.scatter(t[idx_5], raw_mm[idx_5], color=AMBER, s=26, zorder=4, label=f"5–10 mm spikes ({len(idx_5)})")
     if len(idx_10):
-        ax1.scatter(t[idx_10], raw_mm[idx_10], color=CORAL, s=46, marker="x", lw=1.8, zorder=5, label=f"Saltos ≥ 10 mm ({len(idx_10)})")
-    ax1.set_title("A) Señal Cruda VL53L0X y Saltos Impulsivos", fontsize=10.0)
-    ax1.set_xlabel("Tiempo en modo PID (s)")
-    ax1.set_ylabel("Desplaz. ToF (mm)")
+        ax1.scatter(t[idx_10], raw_mm[idx_10], color=CORAL, s=46, marker="x", lw=1.8, zorder=5, label=f"≥ 10 mm spikes ({len(idx_10)})")
+    ax1.set_title("A) Raw VL53L0X Signal and Impulsive Spikes", fontsize=10.0)
+    ax1.set_xlabel("Time in PID mode (s)")
+    ax1.set_ylabel("ToF Displ. (mm)")
     ax1.grid(True)
     ax1.legend(loc="upper right", ncol=2, fontsize=7.6)
 
@@ -318,12 +318,12 @@ def make_fig2_fft_noise(baseline: dict[str, np.ndarray]) -> dict:
         y_pos = np.max(psd) * (1.30 if idx_b <= 1 else 1.25)
         ax2.text(x_pos, y_pos, f"{label}\n{pct:.1f}%",
                  ha="center", va="top", fontsize=7.4, fontweight="bold", color="#1E293B")
-    ax2.plot(freqs, psd, color=NAVY, lw=1.7, label="PSD ruido (ventana Hann)")
-    ax2.axvline(1.5, color=TEAL, ls="--", lw=1.8, label="Corte Butter2 (fc = 1.5 Hz)")
+    ax2.plot(freqs, psd, color=NAVY, lw=1.7, label="Noise PSD (Hann window)")
+    ax2.axvline(1.5, color=TEAL, ls="--", lw=1.8, label="Butter2 cutoff (fc = 1.5 Hz)")
     ax2.set_xlim(0, 10.0)
     ax2.set_ylim(0, np.max(psd) * 1.38)
-    ax2.set_title("B) Espectro de Potencia (PSD) del Ruido en Vuelo", fontsize=10.0)
-    ax2.set_xlabel("Frecuencia (Hz)")
+    ax2.set_title("B) Noise Power Spectral Density (PSD) in Flight", fontsize=10.0)
+    ax2.set_xlabel("Frequency (Hz)")
     ax2.set_ylabel("PSD (mm²/Hz)")
     ax2.grid(True)
     ax2.legend(loc="center right", bbox_to_anchor=(0.99, 0.42), fontsize=7.8)
@@ -359,21 +359,21 @@ def make_fig3_filter_comparison(suite_results: list[dict]) -> None:
         ax_mag.plot(f_hz, mag_db, color=col, ls=ls, lw=lw, label=name)
         ax_phs.plot(f_hz, phs_deg, color=col, ls=ls, lw=lw)
 
-    ax_mag.axvline(0.35, color=NAVY, ls=":", lw=1.1, label="Senoidal (0.35 Hz)")
+    ax_mag.axvline(0.35, color=NAVY, ls=":", lw=1.1, label="Sine ref. (0.35 Hz)")
     ax_mag.axhline(-3.0, color="#94A3B8", ls="--", lw=0.9)
     ax_mag.set_ylim(-35, 3)
     ax_mag.set_xlim(0, 10)
-    ax_mag.set_ylabel("Magnitud (dB)")
-    ax_mag.set_title("A) Diagrama de Bode Digital (fs = 20 Hz)")
+    ax_mag.set_ylabel("Magnitude (dB)")
+    ax_mag.set_title("A) Digital Bode Diagram (fs = 20 Hz)")
     ax_mag.grid(True)
     ax_mag.legend(loc="lower left", ncol=2, fontsize=7.8)
 
     ax_phs.axvline(0.35, color=NAVY, ls=":", lw=1.1)
-    ax_phs.set_xlabel("Frecuencia (Hz)")
-    ax_phs.set_ylabel("Fase (°)")
+    ax_phs.set_xlabel("Frequency (Hz)")
+    ax_phs.set_ylabel("Phase (°)")
     ax_phs.grid(True)
 
-    # Gráficas de barras del vuelo real
+    # Bar charts from real flight suite
     short_map = {
         0: "EMA 0.30",
         1: "SMA N=5",
@@ -389,12 +389,12 @@ def make_fig3_filter_comparison(suite_results: list[dict]) -> None:
 
     x = np.arange(len(names))
     w = 0.36
-    b1 = ax_std.bar(x - w / 2, stds, w, color=NAVY, label="Desv. est. ruido (mm)")
-    b2 = ax_std.bar(x + w / 2, p2ps, w, color=CORAL, alpha=0.82, label="Pico a pico (mm)")
+    b1 = ax_std.bar(x - w / 2, stds, w, color=NAVY, label="Noise STD (mm)")
+    b2 = ax_std.bar(x + w / 2, p2ps, w, color=CORAL, alpha=0.82, label="Peak-to-peak (mm)")
     ax_std.set_xticks(x)
     ax_std.set_xticklabels(names, rotation=10, ha="right", fontsize=8.0)
-    ax_std.set_ylabel("Ruido residual (mm)")
-    ax_std.set_title("B) Ruido Medido en Vuelo Real (COM4, 12 s c/u)")
+    ax_std.set_ylabel("Residual noise (mm)")
+    ax_std.set_title("B) Measured Noise in Real Flight (COM4, 12 s each)")
     ax_std.grid(True, axis="y")
     ax_std.legend(loc="upper left")
     for bar, v in zip(b1, stds):
@@ -403,14 +403,14 @@ def make_fig3_filter_comparison(suite_results: list[dict]) -> None:
     bs = ax_scr.bar(x, scores, 0.56, color=bar_cols)
     ax_scr.set_xticks(x)
     ax_scr.set_xticklabels(names, rotation=10, ha="right", fontsize=8.0)
-    ax_scr.set_ylabel("Puntaje de suavidad (0–100)")
+    ax_scr.set_ylabel("Smoothness Score (0–100)")
     ax_scr.set_ylim(0, 68)
-    ax_scr.set_title("C) Puntaje Global en Vuelo Real (Verde = Ganador)")
+    ax_scr.set_title("C) Overall Score in Real Flight (Green = Winner)")
     ax_scr.grid(True, axis="y")
     for bar, v in zip(bs, scores):
         ax_scr.text(bar.get_x() + bar.get_width() / 2, v + 1.4, f"{v:.1f}", ha="center", fontsize=8.5, fontweight="bold")
 
-    fig.suptitle("Evaluación Frecuencial y Experimental de los 5 Filtros Pasabajas Implementados",
+    fig.suptitle("Frequency and Experimental Evaluation of the 5 Implemented Low-Pass Filters",
                  fontsize=12, fontweight="bold", color=NAVY, y=0.98)
     save_fig(fig, "fig3_comparativa_filtros")
 
@@ -419,32 +419,32 @@ def make_fig4_winning_flight(winner_flight: dict[str, np.ndarray]) -> None:
     t = winner_flight["t"] - winner_flight["t"][0]
     fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(6.8, 4.45), sharex=True)
 
-    ax1.plot(t, winner_flight["raw_h"], color=CORAL, alpha=0.45, lw=1.2, label="ToF crudo (u.)")
-    ax1.plot(t, winner_flight["ref_h"], color=AMBER, ls="--", lw=1.7, label="Referencia senoidal (0.35 Hz)")
-    ax1.plot(t, winner_flight["filt_h"], color=TEAL, lw=2.2, label="Altura filtrada (Mediana3 + Butter2 1.5 Hz)")
-    ax1.axhline(1000, color=CORAL, ls=":", lw=1.0, alpha=0.6, label="Tope superior (20 cm = 1000 u.)")
-    ax1.set_ylabel("Altura (u. ToF)")
-    ax1.set_title("A) Seguimiento de Altura — Vuelo Ganador Mediana3 + Butterworth 2° (1.5 Hz)")
+    ax1.plot(t, winner_flight["raw_h"], color=CORAL, alpha=0.45, lw=1.2, label="Raw ToF (u.)")
+    ax1.plot(t, winner_flight["ref_h"], color=AMBER, ls="--", lw=1.7, label="Sine ref. (0.35 Hz)")
+    ax1.plot(t, winner_flight["filt_h"], color=TEAL, lw=2.2, label="Filtered (Median3 + Butter2)")
+    ax1.axhline(1000, color=CORAL, ls=":", lw=1.0, alpha=0.6, label="Upper limit (20 cm)")
+    ax1.set_ylabel("Height (ToF u.)")
+    ax1.set_title("A) Height Tracking — Winning Median3 + Butter2 (1.5 Hz)", fontsize=9.8)
     ax1.grid(True)
-    ax1.legend(loc="upper right", ncol=2)
+    ax1.legend(loc="upper right", ncol=2, fontsize=7.0)
 
-    ax2.plot(t, winner_flight["filt_a"], color=EMERALD, lw=1.8, label="Ángulo relativo controlado θ (°)")
-    ax2.axhline(0.0, color=NAVY, ls="--", lw=1.1, label="Consigna angular (0°)")
-    ax2.set_ylabel("Ángulo (°)")
+    ax2.plot(t, winner_flight["filt_a"], color=EMERALD, lw=1.8, label="Controlled angle θ (°)")
+    ax2.axhline(0.0, color=NAVY, ls="--", lw=1.1, label="Angle ref. (0°)")
+    ax2.set_ylabel("Angle (°)")
     ax2.set_ylim(-12.0, 6.5)
-    ax2.set_title("B) Estabilidad del Eje Angular (BNO055 IMUPLUS + EMA α = 0.70)")
+    ax2.set_title("B) Angular Stability (BNO055 IMUPLUS + EMA α = 0.70)", fontsize=9.8)
     ax2.grid(True)
-    ax2.legend(loc="upper right", ncol=2, fontsize=7.5)
+    ax2.legend(loc="upper right", ncol=2, fontsize=7.2)
 
-    ax3.plot(t, winner_flight["pwm_l"], color=NAVY, lw=1.6, label="ESC Izquierdo (GPIO25)")
-    ax3.plot(t, winner_flight["pwm_r"], color=VIOLET, lw=1.4, ls="--", label="ESC Derecho (GPIO26)")
-    ax3.axhline(58.0, color=SLATE, ls=":", lw=1.1, label="Base equilibrio (58% = 1580 µs)")
-    ax3.set_xlabel("Tiempo en modo PID (s)")
+    ax3.plot(t, winner_flight["pwm_l"], color=NAVY, lw=1.6, label="Left ESC (GPIO25)")
+    ax3.plot(t, winner_flight["pwm_r"], color=VIOLET, lw=1.4, ls="--", label="Right ESC (GPIO26)")
+    ax3.axhline(58.0, color=SLATE, ls=":", lw=1.1, label="Hover base (58%)")
+    ax3.set_xlabel("Time in PID mode (s)")
     ax3.set_ylabel("PWM (%)")
     ax3.set_ylim(40, 102)
-    ax3.set_title("C) Esfuerzo de Actuadores PWM (Rampa máxima 20%/s = 200 µs/s)")
+    ax3.set_title("C) Actuator PWM Effort (Max slew 20%/s = 200 µs/s)", fontsize=9.8)
     ax3.grid(True)
-    ax3.legend(loc="lower right", ncol=3)
+    ax3.legend(loc="lower right", ncol=3, fontsize=6.8, columnspacing=0.9, handlelength=1.5)
 
     fig.tight_layout()
     save_fig(fig, "fig4_vuelo_ganador_senoidal")
@@ -453,18 +453,18 @@ def make_fig4_winning_flight(winner_flight: dict[str, np.ndarray]) -> None:
 def make_fig5_ident_and_poles(model: dict) -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 3.85), gridspec_kw={"width_ratios": [1.35, 1.0]})
 
-    ax1.plot(model["t_uni"], model["y_uni"], color=NAVY, lw=2.0, label="Altura real medida (mm físicos)")
+    ax1.plot(model["t_uni"], model["y_uni"], color=NAVY, lw=2.0, label="Measured height (physical mm)")
     ax1.plot(model["t_uni"], model["y_hat"], color=CORAL, ls="--", lw=2.0,
-             label=f"Modelo G(s)/G(z) (R²={model['r2']:.3f}, RMSE={model['rmse_mm']:.1f} mm)")
-    ax1.set_xlabel("Tiempo (s)")
-    ax1.set_ylabel("Altura física z (mm)")
-    ax1.set_title("A) Validación del Modelo Identificado frente a Vuelo Real")
+             label=f"Model G(s)/G(z) (R²={model['r2']:.3f}, RMSE={model['rmse_mm']:.1f} mm)")
+    ax1.set_xlabel("Time (s)")
+    ax1.set_ylabel("Physical height z (mm)")
+    ax1.set_title("A) Identified Model Validation vs. Real Flight")
     ax1.grid(True)
     ax1.legend(loc="upper right")
 
     # Unit circle & z-plane poles/zeros
     theta = np.linspace(0, 2 * np.pi, 300)
-    ax2.plot(np.cos(theta), np.sin(theta), color="#64748B", ls="--", lw=1.2, label="Círculo unitario |z|=1")
+    ax2.plot(np.cos(theta), np.sin(theta), color="#64748B", ls="--", lw=1.2, label="Unit circle |z|=1")
     ax2.axhline(0, color="#CBD5E1", lw=0.8)
     ax2.axvline(0, color="#CBD5E1", lw=0.8)
 
@@ -474,31 +474,31 @@ def make_fig5_ident_and_poles(model: dict) -> None:
     z_but, p_but, _ = signal.tf2zpk(b_but, a_but)
     p_plant = np.roots(model["az"])
 
-    ax2.scatter(np.real(p_but), np.imag(p_but), marker="x", s=85, lw=2.2, color=EMERALD, label="Polos Butter2 (1.5 Hz)")
-    ax2.scatter(np.real(z_but), np.imag(z_but), marker="o", s=65, facecolors="none", edgecolors=EMERALD, lw=1.8, label="Ceros Butter2 (z = −1)")
-    ax2.scatter(np.real(p_plant), np.imag(p_plant), marker="x", s=85, lw=2.2, color=CORAL, label="Polos Planta G(z)")
+    ax2.scatter(np.real(p_but), np.imag(p_but), marker="x", s=85, lw=2.2, color=EMERALD, label="Butter2 poles (1.5 Hz)")
+    ax2.scatter(np.real(z_but), np.imag(z_but), marker="o", s=65, facecolors="none", edgecolors=EMERALD, lw=1.8, label="Butter2 zeros (z = −1)")
+    ax2.scatter(np.real(p_plant), np.imag(p_plant), marker="x", s=85, lw=2.2, color=CORAL, label="Plant G(z) poles")
 
     ax2.set_xlim(-1.25, 1.25)
     ax2.set_ylim(-1.15, 1.15)
     ax2.set_aspect("equal")
     ax2.set_xlabel("Re(z)")
     ax2.set_ylabel("Im(z)")
-    ax2.set_title("B) Mapa de Polos y Ceros en el Plano Z (Ts = 0.05 s)")
+    ax2.set_title("B) Z-Plane Pole-Zero Map (Ts = 0.05 s)", fontsize=9.8)
     ax2.grid(True)
     ax2.legend(loc="lower left", fontsize=7.8)
 
-    fig.tight_layout()
+    fig.tight_layout(pad=1.2)
     save_fig(fig, "fig5_identificacion_y_polos")
 
 
 def make_fig6_timeline() -> None:
     milestones = [
-        ("v0.1 · Base", "Base segura,\nPCB monocapa y\nconsola 3D"),
-        ("v0.1 · Sensores", "I²C 100 kHz,\nBNO055 + VL53,\nCardán→Cuaternión"),
-        ("V8 / V9", "Manual, Auto,\nGestos MediaPipe\ny registro CSV"),
-        ("DSP v2.0", "Reversión Kalman;\nMediana3 + EMA +\n4 rutinas 1-clic"),
-        ("Suite 5 Filtros", "Solución protección ESC\n(FILTER,0..4 sin\nreinicio) + SSE en vivo"),
-        ("Ganador Final", "Butter2 (1.5 Hz)\nen memoria ESP32 +\nModelado 2-DOF"),
+        ("v0.1 · Base", "Safe boot,\n1-layer PCB &\n3D enclosure"),
+        ("v0.1 · Sensors", "I²C 100 kHz,\nBNO055 + VL53,\nGimbal→Quat."),
+        ("V8 / V9", "Manual, Auto,\nMediaPipe Gest.\n& CSV logger"),
+        ("DSP v2.0", "Kalman revert;\nMedian3 + EMA +\n4 1-click modes"),
+        ("5-Filter Suite", "ESC failsafe fix\n(FILTER,0..4 live)\n+ SSE dashboard"),
+        ("Final Winner", "Butter2 (1.5 Hz)\nin ESP32 flash +\n2-DOF modeling"),
     ]
     fig, ax = plt.subplots(figsize=(12.0, 2.35))
     ax.set_xlim(-0.5, len(milestones) - 0.5)
@@ -511,7 +511,7 @@ def make_fig6_timeline() -> None:
         ax.scatter([i], [0], s=140, color=col, edgecolor="#FFFFFF", lw=2.0, zorder=3)
         ax.text(i, 0.24, title, ha="center", va="bottom", fontsize=9.2, fontweight="bold", color=col)
         ax.text(i, -0.22, desc, ha="center", va="top", fontsize=8.0, color="#334155")
-    ax.text((len(milestones) - 1) / 2, 1.02, "Evolución Técnica e Iteraciones de Laboratorio del Bicóptero 2-DOF",
+    ax.text((len(milestones) - 1) / 2, 1.02, "Technical Evolution and Lab Iterations of the 2-DOF Bicopter",
             ha="center", va="center", fontsize=11.5, fontweight="bold", color=NAVY)
     save_fig(fig, "fig6_evolucion_proyecto")
 

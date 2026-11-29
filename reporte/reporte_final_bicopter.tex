@@ -5,8 +5,6 @@
   \usepackage[utf8]{inputenc}
   \usepackage[T1]{fontenc}
 \fi
-\usepackage[spanish,es-tabla,es-noshorthands]{babel}
-\addto\captionsspanish{\renewcommand{\IEEEkeywordsname}{Palabras clave}}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -26,99 +24,99 @@
 \begin{document}
 \bstctlcite{IEEEexample:BSTcontrol}
 
-\title{Control Digital 2-DOF y Filtrado Pasabajas en Tiempo Real para un Bic\'{o}ptero sobre Riel Vertical}
+\title{2-DOF Digital Control and Real-Time Low-Pass Filtering for a Vertical-Rail Bicopter}
 
 % EDITAR AUTORES AQUI
 \author{
-  \IEEEauthorblockN{Leonardo Monter Rizo\IEEEauthorrefmark{1} y Erick Adri\'{a}n Ruiz Echeverr\'{i}a\IEEEauthorrefmark{1}}
-  \IEEEauthorblockA{\IEEEauthorrefmark{1}Ingenier\'{i}a Mecatr\'{o}nica / Control y Procesamiento Digital de Se\~{n}ales\\
-  Universidad An\'{a}huac, Semestre 8 (Ago--Dic 2026)\\
-  Repositorio: \texttt{bicopter-rail-2dof} (rama \texttt{reporte-final-dsp-control})}
+  \IEEEauthorblockN{Leonardo Monter Rizo\IEEEauthorrefmark{1} and Erick Adri\'{a}n Ruiz Echeverr\'{i}a\IEEEauthorrefmark{1}}
+  \IEEEauthorblockA{\IEEEauthorrefmark{1}Mechatronics Engineering / Control and Digital Signal Processing\\
+  Universidad An\'{a}huac, Semester 8 (Aug--Dec 2026)\\
+  Repository: \texttt{bicopter-rail-2dof} (branch \texttt{reporte-final-dsp-control})}
 }
 
 \maketitle
 
 \begin{abstract}
-Este reporte presenta el dise\~{n}o, la identificaci\'{o}n experimental y la validaci\'{o}n en vuelo real de un sistema de control digital y procesamiento digital de se\~{n}ales (DSP) para un bic\'{o}ptero de dos grados de libertad (altura e inclinaci\'{o}n) montado sobre un riel vertical de $20\text{ cm}$. En pruebas din\'{a}micas se encontr\'{o} que el sensor \'{o}ptico VL53L0X introduce saltos impulsivos de hasta $\pm 10\text{ mm}$ y concentra $59.1\%$ de su ruido por encima de $2\text{ Hz}$. Para resolverlo sin introducir retardos desestabilizadores, se implement\'{o} un banco de cinco filtros digitales intercambiables en tiempo de ejecuci\'{o}n (\texttt{FILTER,0..4}) que permiti\'{o} evaluar todos los candidatos en vuelo senoidal real ($12\text{ s}$, $0.35\text{ Hz}$) sin reiniciar el ESP32 ni disparar el modo de protecci\'{o}n de los ESCs. El filtro ganador, Mediana de 3 muestras + Butterworth de segundo orden ($f_c = 1.5\text{ Hz}$), redujo el ruido pico a pico en $38.3\%$ frente al filtro EMA base ($7.37\text{ mm}$ frente a $11.95\text{ mm}$). Finalmente, se ajust\'{o} la planta experimental $G(s)$ y $G(z)$ ($T_s = 0.05\text{ s}$, $R^2 = 0.9250$) y se formul\'{o} el modelo linealizado en espacio de estados 2-DOF, confirmando controlabilidad y observabilidad completas (rango $4/4$).
+This report presents the design, experimental identification, and real-flight validation of a digital control and digital signal processing (DSP) system for a two-degree-of-freedom (2-DOF) bicopter mounted on a $20\text{ cm}$ vertical rail. Dynamic flight tests revealed that the VL53L0X optical rangefinder introduces impulsive jumps up to $\pm 10\text{ mm}$ and concentrates $59.1\%$ of its noise power above $2\text{ Hz}$. To suppress this noise without destabilizing phase lag, we implemented a runtime-selectable bank of five digital filters (\texttt{FILTER,0..4}) that evaluated every candidate in real sinusoidal flight ($12\text{ s}$, $0.35\text{ Hz}$) without resetting the ESP32 or triggering ESC failsafe lockouts. The winning filter, a 3-sample median stage followed by a second-order Butterworth low-pass filter ($f_c = 1.5\text{ Hz}$), cut peak-to-peak residual noise by $38.3\%$ compared to the baseline EMA filter ($7.37\text{ mm}$ vs. $11.95\text{ mm}$). Finally, we identified the experimental plant $G(s)$ and $G(z)$ ($T_s = 0.05\text{ s}$, $R^2 = 0.9250$) and formulated the linearized 2-DOF state-space model, confirming full controllability and observability (rank $4/4$).
 \end{abstract}
 
 \begin{IEEEkeywords}
-Bic\'{o}ptero 2-DOF, control digital PID, filtro Butterworth IIR, transformada $Z$, espacio de estados, ESP32, VL53L0X, BNO055.
+2-DOF bicopter, digital PID control, Butterworth IIR filter, $Z$-transform, state space, ESP32, VL53L0X, BNO055.
 \end{IEEEkeywords}
 
-\section{Introducci\'{o}n y Evoluci\'{o}n del Prototipo}
-Un bic\'{o}ptero restringido a un riel vertical de $20\text{ cm}$ ($200\text{ mm}$) constituye un banco ideal para conectar la teor\'{i}a de control digital y el procesamiento de se\~{n}ales con problemas f\'{i}sicos reales: fricci\'{o}n de corredera, vibraci\'{o}n mec\'{a}nica de h\'{e}lices, latencia de sensores I\textsuperscript{2}C y saturaci\'{o}n de actuadores. Aunque en papel los ejes de altura ($z$) e inclinaci\'{o}n ($\theta$) pueden desacoplarse mediante una mezcla suma/diferencia de empuje, en el banco f\'{i}sico el ruido impulsivo del tel\'{e}metro l\'{a}ser VL53L0X se propaga al t\'{e}rmino derivativo del PID y provoca oscilaciones innecesarias en los motores.
+\section{Introduction and Prototype Evolution}
+A bicopter constrained to a $20\text{ cm}$ ($200\text{ mm}$) vertical rail is an ideal testbed to bridge digital control theory and real hardware: slider friction, propeller vibration, I\textsuperscript{2}C sensor latency, and actuator saturation. While height ($z$) and tilt ($\theta$) can be decoupled on paper through sum/difference thrust mixing, impulsive noise from the VL53L0X laser sensor propagates directly through the PID derivative term and causes unnecessary motor chatter on the physical rig.
 
-El desarrollo del sistema no fue lineal; evolucion\'{o} a trav\'{e}s de decisiones pr\'{a}cticas documentadas en los registros de laboratorio (\texttt{worklog1..29} en \texttt{v0.1} y \texttt{worklog1..8} en \texttt{v2.0}), resumidas en la Fig.~\ref{fig:evolucion}:
+The system evolved through practical lab iterations recorded in our engineering logs (\texttt{worklog1..29} in \texttt{v0.1} and \texttt{worklog1..8} in \texttt{v2.0}), summarized in Fig.~\ref{fig:evolucion}:
 \begin{itemize}
-  \item \textbf{Base segura y hardware (\texttt{v0.1}):} se estableci\'{o} arranque seguro a $1000\text{ }\mu\text{s}$ (motores desarmados), PCB monocapa auditada a $300\text{ PPP}$ y consola impresa en 3D.
-  \item \textbf{Bloqueo de card\'{a}n $\rightarrow$ cuaterniones:} durante pruebas del BNO055 cerca de $90^\circ$ se detect\'{o} singularidad en \'{a}ngulos de Euler, por lo que se valid\'{o} la orientaci\'{o}n con cuaterniones y operaci\'{o}n en modo \texttt{IMUPLUS} (6-DOF sin magnet\'{o}metro para evitar interferencia electromagn\'{e}tica de los motores).
-  \item \textbf{Consola V8/V9 y panel de 4 rutinas:} se integr\'{o} un panel Web Serial con modo manual, autom\'{a}tico, control por gestos sin conexi\'{o}n (MediaPipe) y cuatro botones en un clic que reescalan autom\'{a}ticamente las ganancias al tope real capturado del riel ($20\text{ cm}$).
-  \item \textbf{Pivote pragm\'{a}tico de Kalman a banco pasabajas:} un filtro de Kalman de tres estados result\'{o} innecesariamente fr\'{a}gil ante saltos no gaussianos del VL53L0X a $\sim 10.6\text{ Hz}$. Sustituirlo por una etapa no lineal de mediana de 3 muestras (Mediana3) seguida de un filtro pasabajas lineal simplific\'{o} la sintonizaci\'{o}n y dio mejores resultados en vuelo.
-  \item \textbf{Hallazgo de modo de protecci\'{o}n en ESCs:} al reprogramar la memoria del ESP32 entre corridas, los pines PWM quedaban sin se\~{n}al por $\sim 15\text{ s}$ y los ESCs entraban en protecci\'{o}n. Se resolvi\'{o} a\~{n}adiendo cambio de filtro en vivo (\texttt{FILTER,0..4}) y apertura serial sin reinicio (\texttt{DTR/RTS = False}).
+  \item \textbf{Safe baseline and hardware (\texttt{v0.1}):} enforced safe boot at $1000\text{ }\mu\text{s}$ (motors disarmed), a 300-DPI audited single-layer PCB, and a 3D-printed console.
+  \item \textbf{Gimbal lock $\rightarrow$ quaternions:} BNO055 tests near $90^\circ$ exposed Euler angle singularities, leading to quaternion-based orientation and \texttt{IMUPLUS} mode (6-DOF without magnetometer to reject motor electromagnetic interference).
+  \item \textbf{V8/V9 console and 4-routine panel:} integrated a Web Serial dashboard with manual, automatic, and offline gesture control (MediaPipe), plus four one-click damping buttons that rescale gains to the measured $20\text{ cm}$ rail travel.
+  \item \textbf{Pragmatic pivot from Kalman to low-pass bank:} a 3-state Kalman filter proved brittle against non-Gaussian VL53L0X spikes at $\sim 10.6\text{ Hz}$. Replacing it with a nonlinear 3-sample median stage (\texttt{Median3}) followed by a linear low-pass filter simplified tuning and improved flight tracking.
+  \item \textbf{ESC failsafe discovery:} reflashing the ESP32 between runs dropped PWM output for $\sim 15\text{ s}$, locking the ESCs into failsafe. Adding runtime filter switching (\texttt{FILTER,0..4}) and reset-free serial opening (\texttt{DTR/RTS = False}) solved this permanently.
 \end{itemize}
 
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=0.92\textwidth]{fig6_evolucion_proyecto.pdf}
-  \caption{L\'{i}nea de tiempo de las iteraciones de hardware, firmware y DSP que llevaron a la versi\'{o}n final en \texttt{version-prueba-v9}.}
+  \caption{Timeline of hardware, firmware, and DSP iterations leading to the final \texttt{version-prueba-v9} release.}
   \label{fig:evolucion}
 \end{figure*}
 
-\section{Arquitectura del Sistema Retroalimentado}
-La plataforma se apoya en un microcontrolador ESP32 \cite{espressif_esp32} que ejecuta un lazo de control digital a $f_s = 20\text{ Hz}$ ($T_s = 0.05\text{ s}$) sobre dos perif\'{e}ricos principales conectados a un bus I\textsuperscript{2}C compartido a $100\text{ kHz}$ (\texttt{GPIO21/22}):
+\section{Closed-Loop System Architecture}
+The platform runs on an ESP32 microcontroller \cite{espressif_esp32} executing a $f_s = 20\text{ Hz}$ ($T_s = 0.05\text{ s}$) digital control loop over two main I\textsuperscript{2}C peripherals sharing a $100\text{ kHz}$ bus (\texttt{GPIO21/22}):
 \begin{enumerate}
-  \item \textbf{VL53L0X (\texttt{0x29}):} mide distancia vertical en modo continuo con presupuesto de $50\text{ ms}$ \cite{st_vl53l0x}. Solo se aceptan lecturas con \texttt{deviceStatus == 11} y distancia $< 8190\text{ mm}$. Al encender, el sistema exige 30 muestras consecutivas con dispersi\'{o}n $\le 10\text{ mm}$ para fijar el cero del piso (\texttt{STATE,READY}).
-  \item \textbf{BNO055 (\texttt{0x28}):} opera en fusi\'{o}n \texttt{IMUPLUS} (\texttt{0x08}) leyendo aceler\'{o}metro, giroscopio, Euler y cuaterniones \cite{bosch_bno055}. Al armar, la inclinaci\'{o}n actual se captura como $0^\circ$ relativo.
-  \item \textbf{Actuadores ESC (\texttt{GPIO25/26}):} se\~{n}al PWM a $50\text{ Hz}$ mediante LEDC de $16\text{ bits}$ ($1000\text{--}1990\text{ }\mu\text{s}$). Al armar, ambos motores suben en rampa a $1450\text{ }\mu\text{s}$ en $1\text{ s}$ y luego obedecen una velocidad m\'{a}xima de cambio de $200\text{ }\mu\text{s/s}$.
+  \item \textbf{VL53L0X (\texttt{0x29}):} measures vertical distance in continuous mode with a $50\text{ ms}$ timing budget \cite{st_vl53l0x}. Only readings with \texttt{deviceStatus == 11} and range $< 8190\text{ mm}$ are accepted. At startup, 30 consecutive samples within a $\le 10\text{ mm}$ spread establish the floor zero (\texttt{STATE,READY}).
+  \item \textbf{BNO055 (\texttt{0x28}):} operates in \texttt{IMUPLUS} fusion (\texttt{0x08}) reading accelerometer, gyroscope, Euler, and quaternion registers \cite{bosch_bno055}. Upon arming, current tilt is captured as $0^\circ$ relative.
+  \item \textbf{ESC actuators (\texttt{GPIO25/26}):} $50\text{ Hz}$ PWM via 16-bit LEDC ($1000\text{--}1990\text{ }\mu\text{s}$). Arming ramps both motors to $1450\text{ }\mu\text{s}$ over $1\text{ s}$, then enforces a $200\text{ }\mu\text{s/s}$ slew limit.
 \end{enumerate}
 
-La telemetr\'{i}a viaja a $115200\text{ baudios}$ hacia dos clientes locales complementarios: \texttt{dashboard.html} (Web Serial en puerto \texttt{8080}) para operaci\'{o}n diaria y \texttt{dsp\_live.html} (servidor SSE en puerto \texttt{8090}) para visualizaci\'{o}n en vivo de se\~{n}al cruda, filtrada y PWM durante los experimentos. La Fig.~\ref{fig:diagrama} resume el lazo cerrado completo, incluyendo el supervisor de seguridad que corta motores inmediatamente si el latido (\texttt{HB}) supera $350\text{ ms}$ o si un sensor deja de actualizarse por m\'{a}s de $200\text{ ms}$.
+Telemetry streams at $115200\text{ baud}$ to two local clients: \texttt{dashboard.html} (Web Serial on port \texttt{8080}) for daily operation and \texttt{dsp\_live.html} (SSE server on port \texttt{8090}) for live plotting of raw, filtered, and PWM signals. Fig.~\ref{fig:diagrama} illustrates the full closed loop, including the safety supervisor that disarms immediately if heartbeat (\texttt{HB}) exceeds $350\text{ ms}$ or if either sensor goes stale beyond $200\text{ ms}$.
 
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=0.94\textwidth]{fig1_diagrama_retroalimentado.pdf}
-  \caption{Diagrama de bloques completo del sistema retroalimentado digital 2-DOF a $20\text{ Hz}$, incluyendo banda muerta continua, PID discreto con protecci\'{o}n anti-saturaci\'{o}n, actuadores ESC y cadena DSP ganadora en la rama de realimentaci\'{o}n.}
+  \caption{Complete block diagram of the 2-DOF digital feedback loop at $20\text{ Hz}$, showing the continuous deadband, discrete PID with anti-windup, ESC actuators, and the winning DSP chain in the feedback path.}
   \label{fig:diagrama}
 \end{figure*}
 
-\section{An\'{a}lisis Espectral y Selecci\'{o}n del Filtro Digital}
+\section{Spectral Analysis and Digital Filter Selection}
 
-\subsection{Caracterizaci\'{o}n del Ruido en Vuelo Real}
-En reposo, un sensor suele parecer m\'{a}s limpio de lo que realmente es en operaci\'{o}n. Por eso se captur\'{o} primero un vuelo senoidal din\'{a}mico de $12\text{ s}$ (\texttt{dsp\_flight\_baseline.csv}) con los motores energizados. El an\'{a}lisis de frecuencias con ventana Hann \cite{vignolo_sistemas,cayetano_dsp} revel\'{o} dos fen\'{o}menos concretos (Fig.~\ref{fig:fft}):
+\subsection{Noise Characterization in Real Flight}
+At rest, a sensor always looks cleaner than under propeller vibration. We therefore captured a $12\text{ s}$ dynamic sinusoidal flight (\texttt{dsp\_flight\_baseline.csv}) with energized motors. Hann-windowed spectral analysis \cite{vignolo_sistemas,cayetano_dsp} revealed two key facts (Fig.~\ref{fig:fft}):
 \begin{itemize}
-  \item \textbf{Tasa real asim\'{e}trica:} aunque el lazo de control e IMU corren a $21.28\text{ Hz}$, el VL53L0X entrega muestras nuevas a $10.64\text{ Hz}$.
-  \item \textbf{Ruido impulsivo + alta frecuencia:} en $12\text{ s}$ se registraron $28$ saltos bruscos de $5\text{--}10\text{ mm}$ y $5$ picos $\ge 10\text{ mm}$. En el espectro PSD, el ruido din\'{a}mico reparti\'{o} $1.83\%$ en $0\text{--}1\text{ Hz}$, $39.03\%$ en $1\text{--}2\text{ Hz}$, $33.79\%$ en $2\text{--}5\text{ Hz}$ y $25.35\%$ en $5\text{--}10\text{ Hz}$ ($59.14\%$ por encima de $2\text{ Hz}$).
+  \item \textbf{Asymmetric sampling:} while the control loop and IMU update at $21.28\text{ Hz}$, the VL53L0X delivers fresh ranges at $10.64\text{ Hz}$.
+  \item \textbf{Impulsive + high-frequency noise:} over $12\text{ s}$ we observed $28$ jumps of $5\text{--}10\text{ mm}$ and $5$ spikes $\ge 10\text{ mm}$. In the PSD, dynamic noise distributed $1.83\%$ in $0\text{--}1\text{ Hz}$, $39.03\%$ in $1\text{--}2\text{ Hz}$, $33.79\%$ in $2\text{--}5\text{ Hz}$, and $25.35\%$ in $5\text{--}10\text{ Hz}$ ($59.14\%$ above $2\text{ Hz}$).
 \end{itemize}
 
-Como la referencia senoidal oscila a $0.35\text{ Hz}$, existe una separaci\'{o}n limpia entre el movimiento \'{u}til ($< 1\text{ Hz}$) y la mayor parte del ruido del sensor ($> 1.5\text{ Hz}$).
+Because the sine reference oscillates at $0.35\text{ Hz}$, there is a clean spectral gap between useful motion ($< 1\text{ Hz}$) and most sensor noise ($> 1.5\text{ Hz}$).
 
 \begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{fig2_espectro_fft_ruido.pdf}
-  \caption{A) Se\~{n}al cruda del VL53L0X durante el vuelo din\'{a}mico con saltos impulsivos marcados. B) Densidad espectral de potencia (PSD) del residuo de ruido y ubicaci\'{o}n de la frecuencia de corte $f_c = 1.5\text{ Hz}$.}
+  \caption{A) Raw VL53L0X signal during dynamic flight with impulsive spikes highlighted. B) Noise power spectral density (PSD) showing the $f_c = 1.5\text{ Hz}$ cutoff placement.}
   \label{fig:fft}
 \end{figure}
 
-\subsection{Comparativa de los Cinco Filtros en Vuelo Real}
-Un filtro lineal por s\'{i} solo convierte un pico aislado de $10\text{ mm}$ en una protuberancia alargada. Por ello, todos los candidatos comparten un pre-filtro no lineal de mediana de 3 muestras (Mediana3) que descarta picos de un solo instante sin meter retardo de fase en se\~{n}ales suaves. Sobre esa salida se probaron cinco familias pasabajas en el ESP32 \cite{vignolo_filtros,cayetano_dsp}: EMA ($\alpha = 0.30$), SMA ($N = 5$), Butterworth 2\textsuperscript{o} orden ($f_c = 1.5\text{ Hz}$), Bessel 2\textsuperscript{o} orden ($f_c = 2.0\text{ Hz}$) y Chebyshev Tipo I 2\textsuperscript{o} orden ($f_c = 1.8\text{ Hz}$, rizado $0.5\text{ dB}$ con ganancia DC normalizada a $1$).
+\subsection{Real-Flight Comparison of the Five Filters}
+A linear filter alone smears a single $10\text{ mm}$ spike into a broad bump. Hence all candidates share a 3-sample median pre-filter (\texttt{Median3}) that rejects single-sample outliers with zero phase lag on smooth motion. On top of it we tested five low-pass families on the ESP32 \cite{vignolo_filtros,cayetano_dsp}: EMA ($\alpha = 0.30$), SMA ($N = 5$), 2nd-order Butterworth ($f_c = 1.5\text{ Hz}$), 2nd-order Bessel ($f_c = 2.0\text{ Hz}$), and 2nd-order Chebyshev Type I ($f_c = 1.8\text{ Hz}$, $0.5\text{ dB}$ ripple, unity DC gain).
 
-La Tabla~\ref{tab:filtros} y la Fig.~\ref{fig:bode} muestran el desempe\~{n}o real de los cinco vuelos consecutivos ($12\text{ s}$ cada uno, todos con despegue confirmado y mismo juego de ganancias). En t\'{e}rminos f\'{i}sicos, un filtro Butterworth tiene respuesta \textit{m\'{a}ximamente plana}: deja pasar intacta la onda lenta de $0.35\text{ Hz}$ sin deformarla ni amplificarla, y aten\'{u}a con pendiente de $-40\text{ dB/d\'{e}cada}$ las vibraciones arriba de $1.5\text{ Hz}$. Por el contrario, Chebyshev y Bessel dejaron pasar la banda de $1\text{--}2\text{ Hz}$, generando sobreimpulsos hasta $1108$ y $987$ unidades (rozando el tope mec\'{a}nico).
+Table~\ref{tab:filtros} and Fig.~\ref{fig:bode} summarize all five consecutive $12\text{ s}$ flights (all with verified liftoff and identical PID gains). Physically, a Butterworth filter is \textit{maximally flat}: it passes the $0.35\text{ Hz}$ sine wave undistorted while rolling off vibration above $1.5\text{ Hz}$ at $-40\text{ dB/decade}$. Conversely, Chebyshev and Bessel passed more $1\text{--}2\text{ Hz}$ energy, overshooting up to $1108$ and $987$ units near the upper mechanical stop.
 
 \begin{table*}[!t]
   \centering
-  \caption{Resultados Experimentales de los Cinco Filtros Pasabajas en Vuelo Senoidal Real (\texttt{COM4}, $12\text{ s}$ c/u, sin Reinicio)}
+  \caption{Experimental Results of the Five Low-Pass Filters in Real Sinusoidal Flight (\texttt{COM4}, $12\text{ s}$ Each, Reset-Free)}
   \label{tab:filtros}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}lccccccccc@{}}
     \toprule
-    \textbf{Filtro (con pre-filtro Mediana3)} & \textbf{Modo} & \textbf{Orden} & \textbf{$f_c$ (Hz)} & \textbf{Altura m\'{a}x. (u.)} & \textbf{Desv. est. (mm)} & \textbf{Pico a pico (mm)} & \textbf{RMSE (mm)} & \textbf{Fluct. PWM (\%)} & \textbf{Puntaje} \\
+    \textbf{Filter (with Median3 pre-filter)} & \textbf{Mode} & \textbf{Order} & \textbf{$f_c$ (Hz)} & \textbf{Max height (u.)} & \textbf{STD (mm)} & \textbf{P2P (mm)} & \textbf{RMSE (mm)} & \textbf{PWM Jitter (\%)} & \textbf{Score} \\
     \midrule
-    \textbf{Butterworth 2\textsuperscript{o} (Ganador)} & \textbf{2} & \textbf{2} & \textbf{1.50} & \textbf{878.97} & \textbf{1.692} & \textbf{7.369} & \textbf{50.20} & \textbf{0.9895} & \textbf{54.7} \\
+    \textbf{Butterworth 2nd (Winner)} & \textbf{2} & \textbf{2} & \textbf{1.50} & \textbf{878.97} & \textbf{1.692} & \textbf{7.369} & \textbf{50.20} & \textbf{0.9895} & \textbf{54.7} \\
     SMA ($N=5$) & 1 & 4 (FIR) & 1.77 & 899.67 & 1.874 & 9.307 & 49.81 & 0.9918 & 50.3 \\
-    EMA ($\alpha=0.30$, base) & 0 & 1 & 1.36 & 745.78 & 1.895 & 11.945 & 44.26 & 0.9882 & 48.5 \\
-    Bessel 2\textsuperscript{o} & 3 & 2 & 2.00 & 987.30 & 2.579 & 17.967 & 55.02 & 0.9876 & 29.4 \\
-    Chebyshev I 2\textsuperscript{o} ($0.5\text{ dB}$) & 4 & 2 & 1.80 & 1108.00 & 3.447 & 25.306 & 57.36 & 0.9863 & 9.1 \\
+    EMA ($\alpha=0.30$, baseline) & 0 & 1 & 1.36 & 745.78 & 1.895 & 11.945 & 44.26 & 0.9882 & 48.5 \\
+    Bessel 2nd & 3 & 2 & 2.00 & 987.30 & 2.579 & 17.967 & 55.02 & 0.9876 & 29.4 \\
+    Chebyshev I 2nd ($0.5\text{ dB}$) & 4 & 2 & 1.80 & 1108.00 & 3.447 & 25.306 & 57.36 & 0.9863 & 9.1 \\
     \bottomrule
   \end{tabular}}
 \end{table*}
@@ -126,14 +124,14 @@ La Tabla~\ref{tab:filtros} y la Fig.~\ref{fig:bode} muestran el desempe\~{n}o re
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=0.86\textwidth]{fig3_comparativa_filtros.pdf}
-  \caption{A) Diagrama de Bode digital a $f_s = 20\text{ Hz}$ de los cinco filtros implementados. B) Desviaci\'{o}n est\'{a}ndar y ruido pico a pico medidos en vuelo real. C) Puntaje global en vuelo real resaltando \texttt{Butter2 (1.5 Hz)} como ganador.}
+  \caption{A) Digital Bode plot at $f_s = 20\text{ Hz}$ of the five implemented filters. B) Residual noise STD and P2P measured in real flight. C) Overall real-flight score highlighting \texttt{Butter2 (1.5 Hz)} as the winner.}
   \label{fig:bode}
 \end{figure*}
 
-En una segunda prueba de desempate entre \texttt{Butter2} y \texttt{EMA}, \texttt{EMA} redujo ligeramente el ruido ($1.39\text{ mm}$ frente a $1.59\text{ mm}$) a costa de recortar la amplitud de vuelo ($639.9$ u. frente a $763.5$ u. de \texttt{Butter2} para una referencia de pico $800$ u.). Se eligi\'{o} definitivamente Mediana3 + \texttt{Butter2 (1.5 Hz)} en la memoria flash del ESP32 (\texttt{DSP\_FILTER\_MODE = 2}) por ofrecer mejor seguimiento sin sacrificar suavidad.
+In a head-to-head rematch between \texttt{Butter2} and \texttt{EMA}, \texttt{EMA} achieved slightly lower noise ($1.39\text{ mm}$ vs. $1.59\text{ mm}$) at the cost of attenuating flight amplitude ($639.9$ u. vs. $763.5$ u. for \texttt{Butter2} on an $800$-unit peak reference). We therefore locked \texttt{Median3 + Butter2 (1.5 Hz)} in ESP32 flash (\texttt{DSP\_FILTER\_MODE = 2}) for superior tracking without sacrificing smoothness.
 
-\subsection{Ecuaci\'{o}n en Diferencias del Filtro Ganador}
-La transformada $Z$ traduce un filtro continuo a operaciones aritm\'{e}ticas simples que el ESP32 ejecuta en microsegundos \cite{vignolo_sistemas,vignolo_filtros}. Tras calcular la mediana $m[k] = \operatorname{med}(d[k], d[k-1], d[k-2])$ y restar el origen $x[k] = m[k] - d_{\text{origen}}$, la ecuaci\'{o}n en diferencias del Butterworth de segundo orden ($f_c = 1.5\text{ Hz}$, $f_s = 20\text{ Hz}$) implementado en Forma Directa II Transpuesta es:
+\subsection{Difference Equation of the Winning Filter}
+The $Z$-transform maps a continuous filter into simple arithmetic executed by the ESP32 in microseconds \cite{vignolo_sistemas,vignolo_filtros}. After taking the median $m[k] = \operatorname{med}(d[k], d[k-1], d[k-2])$ and subtracting the origin $x[k] = m[k] - d_{\text{origin}}$, the 2nd-order Butterworth difference equation ($f_c = 1.5\text{ Hz}$, $f_s = 20\text{ Hz}$) in Transposed Direct Form II is:
 \begin{equation}
   \begin{split}
     y[k] &= 0.04125\,x[k] + 0.08251\,x[k-1] + 0.04125\,x[k-2] \\
@@ -141,58 +139,58 @@ La transformada $Z$ traduce un filtro continuo a operaciones aritm\'{e}ticas sim
   \end{split}
   \label{eq:butter}
 \end{equation}
-Sus polos en el plano $Z$ se ubican en $z_{1,2} = 0.6745 \pm j\,0.2430$ ($|z| = 0.7169 < 1$), lo que garantiza estabilidad absoluta sin oscilaciones internas, y posee un doble cero en $z = -1$ que anula el ruido en la frecuencia de Nyquist ($10\text{ Hz}$). En el eje angular del BNO055, donde el ruido es menor y el retardo es m\'{a}s cr\'{i}tico, se aplic\'{o} un EMA ligero ($\alpha = 0.70$).
+Its $Z$-plane poles lie at $z_{1,2} = 0.6745 \pm j\,0.2430$ ($|z| = 0.7169 < 1$), guaranteeing unconditional stability, with a double zero at $z = -1$ that cancels Nyquist-frequency noise ($10\text{ Hz}$). On the BNO055 tilt axis, where noise is lower and phase lag is critical, a light EMA ($\alpha = 0.70$) was applied.
 
-\section{Control Digital, Identificaci\'{o}n y Espacio de Estados}
+\section{Digital Control, Identification, and State Space}
 
-\subsection{Ley de Control PID Discreta y Ganancias de la Onda Senoidal}
-En el firmware (\texttt{controller.h}), cada eje cuenta con un PID discreto a $T_s = 0.05\text{ s}$ \cite{cayetano_pid}. Para evitar que el carro ``persiga'' ruido residual de $\pm 1\text{--}2\text{ mm}$ cuando ya est\'{a} quieto, se aplica una banda muerta continua de $\pm 2.0\text{ mm}$ ($\pm 20$ unidades escaladas):
+\subsection{Discrete PID Law and Sinusoidal Flight Gains}
+In firmware (\texttt{controller.h}), each axis runs a discrete PID at $T_s = 0.05\text{ s}$ \cite{cayetano_pid}. To stop the carriage from chasing $\pm 1\text{--}2\text{ mm}$ residual noise once settled, a continuous $\pm 2.0\text{ mm}$ ($\pm 20$ scaled units) deadband is applied:
 \begin{equation}
-  e_{\text{bm}}[k] =
+  e_{\text{db}}[k] =
   \begin{cases}
     0, & |e[k]| \le 20, \\
     e[k] - 20\,\operatorname{sgn}(e[k]), & |e[k]| > 20.
   \end{cases}
   \label{eq:deadband}
 \end{equation}
-A diferencia de una banda muerta brusca, restar el umbral al salir evita saltos repentinos de empuje. La velocidad se estima derivando la medici\'{o}n filtrada (no el error, evitando picos cuando cambia la referencia) con suavizado EMA:
+Subtracting the threshold outside the band avoids a sudden thrust step when exiting deadband. Velocity is estimated by differentiating the filtered measurement (preventing derivative kick on setpoint steps) with EMA smoothing:
 \begin{equation}
   v[k] = 0.7\,v[k-1] + 0.3\,\frac{h[k] - h[k-1]}{\Delta t}.
 \end{equation}
-La acci\'{o}n integral usa protecci\'{o}n anti-saturaci\'{o}n integral condicional \cite{cayetano_pid}: solo acumula error si la salida no est\'{a} saturada en $\pm 40\%$ o si el error ayuda a salir de la saturaci\'{o}n. La salida final se mezcla alrededor de la base de equilibrio estacionario ($\text{BASE} = 58\% = 1580\text{ }\mu\text{s}$):
+Integral action uses conditional anti-windup \cite{cayetano_pid}: it integrates only when the output is unsaturated within $\pm 40\%$ or when the error opposes saturation. Motor commands mix around the hover base ($\text{BASE} = 58\% = 1580\text{ }\mu\text{s}$):
 \begin{equation}
-  u_I[k] = 58 + u_H[k] - u_A[k], \quad u_D[k] = 58 + u_H[k] + u_A[k],
+  u_L[k] = 58 + u_H[k] - u_A[k], \quad u_R[k] = 58 + u_H[k] + u_A[k],
 \end{equation}
-acotada a $[0, 99]\%$ y con limitador de pendiente de $20\%/\text{s}$.
+clamped to $[0, 99]\%$ with a $20\%/\text{s}$ slew-rate limiter.
 
-Para la prueba senoidal sin amortiguamiento derivativo en altura sobre el riel completo ($20\text{ cm} = 1000$ u.), se us\'{o} la consigna $r_h[k] = \operatorname{acotar}(500 + 300\sin(2\pi \cdot 0.35\,t_k), 150, 850)$ con $\theta_{\text{ref}} = 0^\circ$ y ganancias escaladas por $200/1000 = 0.20$:
+For the undamped-height sine test across the full $20\text{ cm}$ ($1000$-unit) rail, we used $r_h[k] = \operatorname{clamp}(500 + 300\sin(2\pi \cdot 0.35\,t_k), 150, 850)$ with $\theta_{\text{ref}} = 0^\circ$ and gains scaled by $200/1000 = 0.20$:
 \begin{itemize}
-  \item \textbf{Altura:} $K_p = 0.048$, $K_i = 0.002$, $K_d = 0.0$. Con el escal\'{o}n inicial de $500$ u., el impulso proporcional es $+24\%$ sobre la base ($82\%$ total), evitando saturar el PID.
-  \item \textbf{\'{A}ngulo:} $K_p = 0.35$, $K_i = 0.02$, $K_d = 0.08$, manteniendo la barra nivelada alrededor de $0^\circ$.
+  \item \textbf{Height:} $K_p = 0.048$, $K_i = 0.002$, $K_d = 0.0$. On the initial $500$-unit step, proportional effort is $+24\%$ above hover ($82\%$ total), avoiding PID saturation.
+  \item \textbf{Tilt:} $K_p = 0.35$, $K_i = 0.02$, $K_d = 0.08$, keeping the arm level around $0^\circ$.
 \end{itemize}
 
-\subsection{Identificaci\'{o}n Experimental de la Planta $G(s)$ y $G(z)$}
-Mediante m\'{i}nimos cuadrados no lineales (\texttt{modelado\_y\_figuras.py}) sobre los datos del vuelo ganador (\texttt{dsp\_suite\_2\_butter2.csv}), relacionando el esfuerzo colectivo $\Delta u_{\text{col}} = (u_I + u_D)/2 - u_{\text{eq}}$ ($\%$) con la altura f\'{i}sica $z$ ($\text{mm}$), se obtuvo una planta de segundo orden subamortiguada \cite{cayetano_resp}:
+\subsection{Experimental Plant Identification $G(s)$ and $G(z)$}
+Using nonlinear least squares (\texttt{modelado\_y\_figuras.py}) on the winning flight (\texttt{dsp\_suite\_2\_butter2.csv}), mapping collective effort $\Delta u_{\text{col}} = (u_L + u_R)/2 - u_{\text{eq}}$ ($\%$) to physical height $z$ ($\text{mm}$), yielded an underdamped second-order plant \cite{cayetano_resp}:
 \begin{equation}
   G(s) = \frac{Z(s)}{\Delta U_{\text{col}}(s)} = \frac{20.1797}{s^2 + 1.1718\,s + 4.3514},
   \label{eq:gs}
 \end{equation}
-con ganancia est\'{a}tica $K_{\text{dc}} = 4.6375\text{ mm/\%}$, frecuencia natural $\omega_n = 2.086\text{ rad/s}$, factor de amortiguamiento $\zeta = 0.2809$ y punto de equilibrio $u_{\text{eq}} = 45.49\%$. El ajuste alcanz\'{o} $R^2 = 0.9250$ con $\text{RMSE} = 16.65\text{ mm}$ sobre los $200\text{ mm}$ de riel (Fig.~\ref{fig:ident}A). Discretizando \eqref{eq:gs} con retenedor de orden cero (ZOH) a $T_s = 0.05\text{ s}$ \cite{eslava_cd,cayetano_pid} se obtiene:
+with DC gain $K_{\text{dc}} = 4.6375\text{ mm/\%}$, natural frequency $\omega_n = 2.086\text{ rad/s}$, damping ratio $\zeta = 0.2809$, and equilibrium thrust $u_{\text{eq}} = 45.49\%$. The fit achieved $R^2 = 0.9250$ and $\text{RMSE} = 16.65\text{ mm}$ across the $200\text{ mm}$ rail (Fig.~\ref{fig:ident}A). Discretizing \eqref{eq:gs} via zero-order hold (ZOH) at $T_s = 0.05\text{ s}$ \cite{eslava_cd,cayetano_pid} gives:
 \begin{equation}
   G(z) = \frac{0.024717\,z^{-1} + 0.024239\,z^{-2}}{1 - 1.932538\,z^{-1} + 0.943094\,z^{-2}}.
   \label{eq:gz}
 \end{equation}
-Los polos discretos de la planta est\'{a}n en $z_{1,2} = 0.9663 \pm j\,0.0971$ ($|z| = 0.9711 < 1$). Como ilustra la Fig.~\ref{fig:ident}B, tanto los polos de la planta como los del filtro Butterworth permanecen estrictamente dentro del c\'{i}rculo unitario, garantizando estabilidad digital \cite{eslava_cd}.
+Plant discrete poles lie at $z_{1,2} = 0.9663 \pm j\,0.0971$ ($|z| = 0.9711 < 1$). As shown in Fig.~\ref{fig:ident}B, both plant and Butterworth poles stay strictly inside the unit circle, confirming digital stability \cite{eslava_cd}.
 
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=0.78\textwidth]{fig5_identificacion_y_polos.pdf}
-  \caption{A) Validaci\'{o}n del modelo continuo/discreto identificado frente a la altura f\'{i}sica real del vuelo ganador ($R^2 = 0.925$, $\text{RMSE} = 16.6\text{ mm}$). B) Mapa de polos y ceros en el plano $Z$ ($T_s = 0.05\text{ s}$) confirmando estabilidad dentro del c\'{i}rculo unitario.}
+  \caption{A) Identified continuous/discrete model validated against real physical height ($R^2 = 0.925$, $\text{RMSE} = 16.6\text{ mm}$). B) $Z$-plane pole-zero map ($T_s = 0.05\text{ s}$) confirming stability inside the unit circle.}
   \label{fig:ident}
 \end{figure*}
 
-\subsection{Modelo en Espacio de Estados 2-DOF}
-El espacio de estados permite describir ambos grados de libertad en una sola estructura matricial \cite{cayetano_ss}. El vector de estado $\mathbf{x} = [z,\, \dot{z},\, \theta,\, \dot{\theta}]^T$ es una ``fotograf\'{i}a instant\'{a}nea'' del bic\'{o}ptero (altura, velocidad vertical, inclinaci\'{o}n y velocidad angular), impulsado por $\mathbf{u} = [\Delta u_{\text{col}},\, u_{\text{diff}}]^T$ y observado mediante $\mathbf{y} = [z,\, \theta]^T$. Con $m = 0.40\text{ kg}$, semibrazo $L = 0.075\text{ m}$ e inercia efectiva $I \approx 0.0022\text{ kg}\cdot\text{m}^2$, el modelo linealizado continuo $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u}$, $\mathbf{y} = \mathbf{C}\mathbf{x}$ resulta:
+\subsection{2-DOF State-Space Model}
+State space captures both degrees of freedom in one matrix framework \cite{cayetano_ss}. The state vector $\mathbf{x} = [z,\, \dot{z},\, \theta,\, \dot{\theta}]^T$ is an instantaneous snapshot of the bicopter (height, vertical velocity, tilt angle, and angular rate), driven by $\mathbf{u} = [\Delta u_{\text{col}},\, u_{\text{diff}}]^T$ and measured through $\mathbf{y} = [z,\, \theta]^T$. With $m = 0.40\text{ kg}$, half-arm $L = 0.075\text{ m}$, and effective inertia $I \approx 0.0022\text{ kg}\cdot\text{m}^2$, the linearized continuous model $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u}$, $\mathbf{y} = \mathbf{C}\mathbf{x}$ is:
 \begin{equation}
   \setlength{\arraycolsep}{2.6pt}
   \footnotesize
@@ -219,7 +217,7 @@ El espacio de estados permite describir ambos grados de libertad en una sola est
   \end{aligned}
   \label{eq:ss_cont}
 \end{equation}
-Su versi\'{o}n discreta ZOH a $T_s = 0.05\text{ s}$ ($\mathbf{x}[k+1] = \mathbf{\Phi}\mathbf{x}[k] + \mathbf{\Gamma}\mathbf{u}[k]$) es:
+Its ZOH discrete equivalent at $T_s = 0.05\text{ s}$ ($\mathbf{x}[k+1] = \mathbf{\Phi}\mathbf{x}[k] + \mathbf{\Gamma}\mathbf{u}[k]$) is:
 \begin{equation}
   \setlength{\arraycolsep}{2.2pt}
   \footnotesize
@@ -240,31 +238,31 @@ Su versi\'{o}n discreta ZOH a $T_s = 0.05\text{ s}$ ($\mathbf{x}[k+1] = \mathbf{
   \label{eq:ss_disc}
 \end{equation}
 
-F\'{i}sicamente, este modelo aporta tres verificaciones directas sobre el riel:
+Physically, this model provides three direct insights on the rail:
 \begin{enumerate}
-  \item \textbf{Controlabilidad (rango $4/4$):} combinando empuje colectivo y diferencial es posible llevar cualquier posici\'{o}n y velocidad de altura y \'{a}ngulo al objetivo deseado.
-  \item \textbf{Observabilidad (rango $4/4$):} medir \'{u}nicamente $z$ (VL53L0X) y $\theta$ (BNO055) basta para reconstruir completamente las cuatro variables internas del bic\'{o}ptero.
-  \item \textbf{Valores propios naturales:} el eje vertical ($s = -0.586 \pm j\,2.002$; $|z| = 0.9711$) se amortigua alrededor del punto de equilibrio, mientras el eje angular posee un polo en $s = 0$ ($z = 1.0$, integrador puro): sin control retroalimentado el brazo no regresa solo a $0^\circ$, lo que explica por qu\'{e} el firmware exige siempre $K_p > 0$ en inclinaci\'{o}n.
+  \item \textbf{Controllability (rank $4/4$):} combining collective and differential thrust can drive any height and tilt position/velocity to the desired setpoint.
+  \item \textbf{Observability (rank $4/4$):} measuring only $z$ (VL53L0X) and $\theta$ (BNO055) is sufficient to reconstruct all four internal state variables.
+  \item \textbf{Natural eigenvalues:} the vertical mode ($s = -0.586 \pm j\,2.002$; $|z| = 0.9711$) naturally damps around hover, whereas the tilt axis has a pole at $s = 0$ ($z = 1.0$, pure integrator): without closed-loop feedback the arm will not self-level to $0^\circ$, explaining why the firmware strictly requires $K_p > 0$ on tilt.
 \end{enumerate}
 
-\section{Resultados Experimentales en Vuelo Senoidal}
-La Fig.~\ref{fig:ganador} muestra la respuesta completa en el tiempo del vuelo real ganador con Mediana3 + Butterworth 2\textsuperscript{o} ($1.5\text{ Hz}$). En el panel superior se aprecia c\'{o}mo la se\~{n}al filtrada elimina los picos del ToF crudo y sigue limpiamente los cuatro ciclos senoidales de $0.35\text{ Hz}$ sin golpear el tope de $1000$ u. ($\text{m\'{a}x.} = 879$ u.). En el panel central, el \'{a}ngulo relativo controlado se mantiene estable alrededor de $0^\circ$ durante todo el recorrido vertical. Finalmente, el panel inferior confirma que los dos ESCs operan de forma sim\'{e}trica y suave por encima de la base de $58\%$, sin saturaci\'{o}n destructiva ni temblor de alta frecuencia en el esfuerzo PWM ($\text{fluctuaci\'{o}n} = 0.9895\%$).
+\section{Experimental Sinusoidal Flight Results}
+Fig.~\ref{fig:ganador} shows the full time-domain response of the winning flight using \texttt{Median3 + Butter2 (1.5 Hz)}. In the top panel, the filtered height strips out raw ToF spikes and cleanly tracks four $0.35\text{ Hz}$ sine cycles without hitting the $1000$-unit upper stop ($\text{max} = 879$ u.). In the middle panel, relative tilt stays regulated near $0^\circ$ throughout the vertical stroke. In the bottom panel, both ESCs operate smoothly above the $58\%$ hover base with no destructive saturation or high-frequency PWM chatter ($\text{jitter} = 0.9895\%$).
 
 \begin{figure}[!t]
   \centering
   \includegraphics[width=0.92\columnwidth]{fig4_vuelo_ganador_senoidal.pdf}
-  \caption{Respuesta temporal completa del vuelo ganador (Mediana3 + \texttt{Butter2 1.5 Hz}, \texttt{COM4}, $12\text{ s}$): A) seguimiento senoidal de altura y rechazo de ruido ToF, B) estabilidad angular en $0^\circ$, y C) esfuerzo suave de los ESCs en \texttt{GPIO25/26}.}
+  \caption{Full time-domain response of the winning flight (\texttt{Median3 + Butter2 1.5 Hz}, \texttt{COM4}, $12\text{ s}$): A) sinusoidal height tracking and ToF spike rejection, B) tilt stability around $0^\circ$, and C) smooth ESC effort on \texttt{GPIO25/26}.}
   \label{fig:ganador}
 \end{figure}
 
 \FloatBarrier
-\section{Conclusiones}
-Se integr\'{o} y valid\'{o} en hardware real un sistema completo de control digital 2-DOF y filtrado DSP para un bic\'{o}ptero sobre riel vertical:
+\section{Conclusions}
+We built and flight-validated a complete 2-DOF digital control and DSP filtering system for a vertical-rail bicopter:
 \begin{enumerate}
-  \item La caracterizaci\'{o}n espectral en vuelo real demostr\'{o} que el ruido del VL53L0X es impulsivo ($33$ saltos $\ge 5\text{ mm}$ en $12\text{ s}$) y predominantemente de alta frecuencia ($59.1\%$ arriba de $2\text{ Hz}$).
-  \item La combinaci\'{o}n Mediana3 + Butterworth 2\textsuperscript{o} ($1.5\text{ Hz}$) gan\'{o} la serie experimental de cinco filtros en vuelo real ($\text{desv. est.} = 1.692\text{ mm}$, $\text{pico a pico} = 7.369\text{ mm}$, $-38.3\%$ de ruido pico a pico frente a EMA) y qued\'{o} instalada permanentemente en el ESP32.
-  \item Habilitar el cambio de filtro por puerto serial (\texttt{FILTER,0..4}) sin reiniciar el microcontrolador elimin\'{o} el bloqueo en modo de protecci\'{o}n de los ESCs y permiti\'{o} pruebas repetibles con observaci\'{o}n en vivo v\'{i}a SSE.
-  \item El modelo experimental $G(s)/G(z)$ explic\'{o} el $92.5\%$ de la varianza del vuelo real ($R^2 = 0.9250$) y el modelo en espacio de estados confirm\'{o} controlabilidad y observabilidad totales ($4/4$), dejando lista la base para futuros controladores por realimentaci\'{o}n de estados (LQR) o sintonizaci\'{o}n fina de los cuatro reg\'{i}menes de amortiguamiento.
+  \item Spectral analysis in real flight showed that VL53L0X noise is impulsive ($33$ jumps $\ge 5\text{ mm}$ in $12\text{ s}$) and predominantly high-frequency ($59.1\%$ above $2\text{ Hz}$).
+  \item \texttt{Median3 + Butterworth 2nd-order (1.5 Hz)} won the five-filter real-flight benchmark ($\text{STD} = 1.692\text{ mm}$, $\text{P2P} = 7.369\text{ mm}$, $-38.3\%$ peak-to-peak noise vs. EMA) and is permanently flashed on the ESP32.
+  \item Runtime serial filter switching (\texttt{FILTER,0..4}) without resetting the MCU eliminated ESC failsafe lockouts and enabled repeatable live-streamed SSE comparisons.
+  \item The identified plant $G(s)/G(z)$ explained $92.5\%$ of real flight variance ($R^2 = 0.9250$) and the 2-DOF state-space model confirmed full controllability and observability ($4/4$), providing a solid foundation for future state-feedback (LQR) or damping-regime tuning.
 \end{enumerate}
 
 \FloatBarrier
