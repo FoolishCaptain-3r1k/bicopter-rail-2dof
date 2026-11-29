@@ -192,9 +192,9 @@ def identify_plant_and_statespace(flight: dict[str, np.ndarray]) -> dict:
 
 
 def make_fig1_block_diagram() -> None:
-    fig, ax = plt.subplots(figsize=(13.8, 5.4))
+    fig, ax = plt.subplots(figsize=(13.8, 4.4))
     ax.set_xlim(0, 14.4)
-    ax.set_ylim(0, 5.4)
+    ax.set_ylim(0, 4.75)
     ax.axis("off")
 
     def box(x, y, w, h, title, sub, fc="#F8FAFC", ec=NAVY, tc=NAVY):
@@ -219,46 +219,46 @@ def make_fig1_block_diagram() -> None:
                     ha="center", va="center", fontsize=8.0, color=color, fontweight="bold",
                     bbox=dict(boxstyle="round,pad=0.12", facecolor="#FFFFFF", edgecolor="none", alpha=0.85))
 
-    ax.text(7.2, 5.05, "Arquitectura del Lazo Cerrado Digital 2-DOF con Filtrado DSP (20 Hz)",
-            ha="center", va="center", fontsize=12.8, fontweight="bold", color=NAVY)
+    ax.text(7.2, 4.42, "Arquitectura del Lazo Cerrado Digital 2-DOF con Filtrado DSP (20 Hz)",
+            ha="center", va="center", fontsize=12.5, fontweight="bold", color=NAVY)
 
-    # Top forward path with generous gaps
-    box(0.2, 2.85, 1.75, 1.08, "Referencia", "r[k]: Senoidal 0.35 Hz\nθ_ref = 0°", fc="#FEF3C7", ec=AMBER, tc="#92400E")
-    s_x, s_y = 2.85, 3.39
-    ax.add_patch(Circle((s_x, s_y), 0.25, facecolor="#FFFFFF", edgecolor=NAVY, linewidth=1.6))
+    # Rama directa superior
+    box(0.2, 2.50, 1.75, 1.02, "Referencia", "r[k]: Senoidal 0.35 Hz\nθ_ref = 0°", fc="#FEF3C7", ec=AMBER, tc="#92400E")
+    s_x, s_y = 2.85, 3.01
+    ax.add_patch(Circle((s_x, s_y), 0.24, facecolor="#FFFFFF", edgecolor=NAVY, linewidth=1.6))
     ax.text(s_x, s_y, "Σ", ha="center", va="center", fontsize=11, fontweight="bold", color=NAVY)
-    ax.text(s_x - 0.36, s_y + 0.22, "+", fontsize=10, fontweight="bold", color=EMERALD)
-    ax.text(s_x + 0.20, s_y - 0.38, "−", fontsize=11, fontweight="bold", color=CORAL)
+    ax.text(s_x - 0.36, s_y + 0.21, "+", fontsize=10, fontweight="bold", color=EMERALD)
+    ax.text(s_x + 0.20, s_y - 0.36, "−", fontsize=11, fontweight="bold", color=CORAL)
 
-    box(3.75, 2.85, 1.85, 1.08, "Banda Muerta", "Continua ±2.0 mm\n(±20 u., sin escalón)", fc="#F1F5F9", ec=SLATE, tc="#1E293B")
-    box(6.30, 2.85, 2.25, 1.08, "PID Discreto + Mixer", "20 Hz · D en medida\nAnti-windup · 58% ± u_a", fc="#E0F2FE", ec=NAVY, tc=NAVY)
-    box(9.25, 2.85, 1.75, 1.08, "Actuadores ESC", "LEDC 50 Hz (16-bit)\nGPIO25/26 · 200 µs/s", fc="#EDE9FE", ec=VIOLET, tc=VIOLET)
-    box(11.70, 2.85, 1.85, 1.08, "Planta 2-DOF", "Bicóptero en Riel\n20 cm · m = 0.40 kg", fc="#DCFCE7", ec=EMERALD, tc=EMERALD)
+    box(3.75, 2.50, 1.85, 1.02, "Banda Muerta", "Continua ±2.0 mm\n(±20 u., sin escalón)", fc="#F1F5F9", ec=SLATE, tc="#1E293B")
+    box(6.30, 2.50, 2.25, 1.02, "PID Discreto + Mezcla", "20 Hz · D en medida\nAntisaturación · 58% ± u_a", fc="#E0F2FE", ec=NAVY, tc=NAVY)
+    box(9.25, 2.50, 1.75, 1.02, "Actuadores ESC", "LEDC 50 Hz (16 bits)\nGPIO25/26 · 200 µs/s", fc="#EDE9FE", ec=VIOLET, tc=VIOLET)
+    box(11.70, 2.50, 1.85, 1.02, "Planta 2-DOF", "Bicóptero en Riel\n20 cm · m = 0.40 kg", fc="#DCFCE7", ec=EMERALD, tc=EMERALD)
 
-    arrow(2.00, 3.39, s_x - 0.25, 3.39, "r[k]", ty=0.28)
-    arrow(s_x + 0.25, 3.39, 3.70, 3.39, "e[k]", ty=0.28)
-    arrow(5.65, 3.39, 6.25, 3.39, "e_db", ty=0.28)
-    arrow(8.60, 3.39, 9.20, 3.39, "u_L, u_R", ty=0.28)
-    arrow(11.05, 3.39, 11.65, 3.39, "PWM", ty=0.28)
+    arrow(2.00, 3.01, s_x - 0.24, 3.01, "r[k]", ty=0.26)
+    arrow(s_x + 0.24, 3.01, 3.70, 3.01, "e[k]", ty=0.26)
+    arrow(5.65, 3.01, 6.25, 3.01, "e_bm", ty=0.26)
+    arrow(8.60, 3.01, 9.20, 3.01, "u_I, u_D", ty=0.26)
+    arrow(11.05, 3.01, 11.65, 3.01, "PWM", ty=0.26)
 
-    # Output tap cleanly outside the last box
-    arrow(13.60, 3.39, 14.25, 3.39, "", color=EMERALD)
-    ax.text(14.00, 3.72, "z(t), θ(t)", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=EMERALD)
+    # Salida
+    arrow(13.60, 3.01, 14.25, 3.01, "", color=EMERALD)
+    ax.text(14.00, 3.33, "z(t), θ(t)", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=EMERALD)
 
-    # Feedback path
-    box(9.25, 0.65, 2.75, 1.08, "Sensores I2C (100 kHz)", "VL53L0X (0x29, ~10.6 Hz)\nBNO055 IMUPLUS (0x28, 20 Hz)", fc="#FFF1F2", ec=CORAL, tc=CORAL)
-    box(4.65, 0.65, 3.35, 1.08, "Bloque DSP Ganador", "ToF: Median3 + Butter2 (fc = 1.5 Hz)\nIMU: EMA ligero (α = 0.70)", fc="#CCFBF1", ec=TEAL, tc=TEAL)
+    # Rama de realimentación
+    box(9.25, 0.58, 2.75, 1.02, "Sensores I²C (100 kHz)", "VL53L0X (0x29, ~10.6 Hz)\nBNO055 IMUPLUS (0x28, 20 Hz)", fc="#FFF1F2", ec=CORAL, tc=CORAL)
+    box(4.65, 0.58, 3.35, 1.02, "Bloque DSP Ganador", "ToF: Mediana3 + Butter2 (fc = 1.5 Hz)\nIMU: EMA ligero (α = 0.70)", fc="#CCFBF1", ec=TEAL, tc=TEAL)
 
-    ax.plot([13.95, 13.95, 12.05], [3.39, 1.19, 1.19], color=CORAL, lw=1.45)
-    arrow(12.25, 1.19, 12.05, 1.19, color=CORAL)
-    arrow(9.20, 1.19, 8.05, 1.19, "z_raw, θ_raw", ty=0.28, color=CORAL)
-    ax.plot([4.60, s_x], [1.19, 1.19], color=TEAL, lw=1.5)
-    arrow(s_x, 1.19, s_x, s_y - 0.25, "y_filt[k]", tx=-0.52, color=TEAL)
+    ax.plot([13.95, 13.95, 12.05], [3.01, 1.09, 1.09], color=CORAL, lw=1.45)
+    arrow(12.25, 1.09, 12.05, 1.09, color=CORAL)
+    arrow(9.20, 1.09, 8.05, 1.09, "z_cruda, θ_crudo", ty=0.26, color=CORAL)
+    ax.plot([4.60, s_x], [1.09, 1.09], color=TEAL, lw=1.5)
+    arrow(s_x, 1.09, s_x, s_y - 0.24, "y_filt[k]", tx=-0.52, color=TEAL)
 
     ax.text(
-        7.2, 0.16,
-        "Supervisión de seguridad activa en ESP32: Watchdog HB > 350 ms · Frescura sensores < 200 ms · Paro inmediato STOP / Esc / Espacio",
-        ha="center", va="center", fontsize=8.2, color=SLATE, style="italic"
+        7.2, 0.14,
+        "Supervisión de seguridad activa en ESP32: Latido HB > 350 ms · Frescura de sensores < 200 ms · Paro inmediato STOP / Esc / Espacio",
+        ha="center", va="center", fontsize=8.1, color=SLATE, style="italic"
     )
     save_fig(fig, "fig1_diagrama_retroalimentado")
 
@@ -286,8 +286,8 @@ def make_fig2_fft_noise(baseline: dict[str, np.ndarray]) -> dict:
     psd = (np.abs(np.fft.rfft(noise * w)) ** 2) / (fs * np.sum(w ** 2))
     tot = float(np.sum(psd)) + 1e-12
     bands = [
-        ("0–1 Hz\n(Señal útil)", 0.0, 1.0, "#DCFCE7"),
-        ("1–2 Hz\n(Transición)", 1.0, 2.0, "#FEF3C7"),
+        ("0–1 Hz", 0.0, 1.0, "#DCFCE7"),
+        ("1–2 Hz", 1.0, 2.0, "#FEF3C7"),
         ("2–5 Hz\n(Ruido medio)", 2.0, 5.0, "#FFEDD5"),
         ("5–10 Hz\n(Alta frec.)", 5.0, 10.01, "#FEE2E2"),
     ]
@@ -296,33 +296,37 @@ def make_fig2_fft_noise(baseline: dict[str, np.ndarray]) -> dict:
         m = (freqs >= flo) & (freqs < fhi)
         band_pcts[label.splitlines()[0]] = round(float(np.sum(psd[m]) / tot * 100.0), 2)
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10.5, 6.4))
-    ax1.plot(t, raw_mm, color=SLATE, lw=1.1, alpha=0.85, label="ToF crudo (escala mm)")
-    ax1.plot(t, ideal_mm, color=NAVY, lw=1.8, ls="--", label="Trayectoria suavizada (fase cero)")
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.8, 4.55))
+    ax1.plot(t, raw_mm, color=SLATE, lw=1.1, alpha=0.85, label="ToF crudo (mm)")
+    ax1.plot(t, ideal_mm, color=NAVY, lw=1.8, ls="--", label="Trayectoria suavizada")
     if len(idx_5):
         ax1.scatter(t[idx_5], raw_mm[idx_5], color=AMBER, s=26, zorder=4, label=f"Saltos 5–10 mm ({len(idx_5)})")
     if len(idx_10):
         ax1.scatter(t[idx_10], raw_mm[idx_10], color=CORAL, s=46, marker="x", lw=1.8, zorder=5, label=f"Saltos ≥ 10 mm ({len(idx_10)})")
-    ax1.set_title("A) Señal Cruda del Sensor VL53L0X en Vuelo Dinámico y Detección de Saltos Impulsivos")
+    ax1.set_title("A) Señal Cruda VL53L0X y Saltos Impulsivos", fontsize=10.0)
     ax1.set_xlabel("Tiempo en modo PID (s)")
-    ax1.set_ylabel("Desplazamiento ToF (mm)")
+    ax1.set_ylabel("Desplaz. ToF (mm)")
     ax1.grid(True)
-    ax1.legend(loc="upper right", ncol=2)
+    ax1.legend(loc="upper right", ncol=2, fontsize=7.6)
 
-    for label, flo, fhi, col in bands:
+    for idx_b, (label, flo, fhi, col) in enumerate(bands):
         ax2.axvspan(flo, min(fhi, 10.0), color=col, alpha=0.65)
         pct = band_pcts[label.splitlines()[0]]
-        ax2.text((flo + min(fhi, 10.0)) / 2, np.max(psd) * 0.87, f"{label}\n{pct:.1f}%",
-                 ha="center", va="top", fontsize=8.0, fontweight="bold", color="#1E293B")
-    ax2.plot(freqs, psd, color=NAVY, lw=1.7, label="PSD del ruido dinámico (ventana Hann)")
-    ax2.axvline(1.5, color=TEAL, ls="--", lw=1.8, label="Corte Butter2 ganador (fc = 1.5 Hz)")
+        x_pos = (flo + min(fhi, 10.0)) / 2
+        if idx_b == 1:
+            x_pos = 1.42
+        y_pos = np.max(psd) * (1.30 if idx_b <= 1 else 1.25)
+        ax2.text(x_pos, y_pos, f"{label}\n{pct:.1f}%",
+                 ha="center", va="top", fontsize=7.4, fontweight="bold", color="#1E293B")
+    ax2.plot(freqs, psd, color=NAVY, lw=1.7, label="PSD ruido (ventana Hann)")
+    ax2.axvline(1.5, color=TEAL, ls="--", lw=1.8, label="Corte Butter2 (fc = 1.5 Hz)")
     ax2.set_xlim(0, 10.0)
-    ax2.set_ylim(0, np.max(psd) * 1.08)
-    ax2.set_title("B) Densidad Espectral de Potencia (FFT/PSD) del Ruido sobre Trayectoria Real")
+    ax2.set_ylim(0, np.max(psd) * 1.38)
+    ax2.set_title("B) Espectro de Potencia (PSD) del Ruido en Vuelo", fontsize=10.0)
     ax2.set_xlabel("Frecuencia (Hz)")
     ax2.set_ylabel("PSD (mm²/Hz)")
     ax2.grid(True)
-    ax2.legend(loc="center right")
+    ax2.legend(loc="center right", bbox_to_anchor=(0.99, 0.42), fontsize=7.8)
 
     fig.tight_layout()
     save_fig(fig, "fig2_espectro_fft_ruido")
@@ -340,8 +344,8 @@ def make_fig3_filter_comparison(suite_results: list[dict]) -> None:
         ("Cheby1-2 (1.8 Hz)", [0.08298522, 0.16597045, 0.08298522], [1.0, -1.13091303, 0.46285393], CORAL, "-"),
     ]
 
-    fig = plt.figure(figsize=(12.2, 6.8))
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.15, 1.0], hspace=0.36, wspace=0.28)
+    fig = plt.figure(figsize=(12.2, 5.5))
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.15, 1.0], hspace=0.54, wspace=0.28)
     ax_mag = fig.add_subplot(gs[0, 0])
     ax_phs = fig.add_subplot(gs[1, 0], sharex=ax_mag)
     ax_std = fig.add_subplot(gs[0, 1])
@@ -369,8 +373,15 @@ def make_fig3_filter_comparison(suite_results: list[dict]) -> None:
     ax_phs.set_ylabel("Fase (°)")
     ax_phs.grid(True)
 
-    # Bar charts from real flight suite
-    names = [r["filter_name"].replace("LIVE · Median3+", "") for r in suite_results]
+    # Gráficas de barras del vuelo real
+    short_map = {
+        0: "EMA 0.30",
+        1: "SMA N=5",
+        2: "Butter2 1.5Hz",
+        3: "Bessel2 2.0Hz",
+        4: "Cheby1-2 1.8Hz",
+    }
+    names = [short_map.get(r["filter_mode"], r["filter_name"]) for r in suite_results]
     stds = [r["std_mm"] for r in suite_results]
     p2ps = [r["p2p_mm"] for r in suite_results]
     scores = [r["smoothness_score"] for r in suite_results]
@@ -378,10 +389,10 @@ def make_fig3_filter_comparison(suite_results: list[dict]) -> None:
 
     x = np.arange(len(names))
     w = 0.36
-    b1 = ax_std.bar(x - w / 2, stds, w, color=NAVY, label="STD ruido (mm)")
-    b2 = ax_std.bar(x + w / 2, p2ps, w, color=CORAL, alpha=0.82, label="P2P ruido (mm)")
+    b1 = ax_std.bar(x - w / 2, stds, w, color=NAVY, label="Desv. est. ruido (mm)")
+    b2 = ax_std.bar(x + w / 2, p2ps, w, color=CORAL, alpha=0.82, label="Pico a pico (mm)")
     ax_std.set_xticks(x)
-    ax_std.set_xticklabels(names, rotation=16, ha="right", fontsize=8.2)
+    ax_std.set_xticklabels(names, rotation=10, ha="right", fontsize=8.0)
     ax_std.set_ylabel("Ruido residual (mm)")
     ax_std.set_title("B) Ruido Medido en Vuelo Real (COM4, 12 s c/u)")
     ax_std.grid(True, axis="y")
@@ -391,8 +402,8 @@ def make_fig3_filter_comparison(suite_results: list[dict]) -> None:
 
     bs = ax_scr.bar(x, scores, 0.56, color=bar_cols)
     ax_scr.set_xticks(x)
-    ax_scr.set_xticklabels(names, rotation=16, ha="right", fontsize=8.2)
-    ax_scr.set_ylabel("Smoothness Score (0–100)")
+    ax_scr.set_xticklabels(names, rotation=10, ha="right", fontsize=8.0)
+    ax_scr.set_ylabel("Puntaje de suavidad (0–100)")
     ax_scr.set_ylim(0, 68)
     ax_scr.set_title("C) Puntaje Global en Vuelo Real (Verde = Ganador)")
     ax_scr.grid(True, axis="y")
@@ -406,27 +417,28 @@ def make_fig3_filter_comparison(suite_results: list[dict]) -> None:
 
 def make_fig4_winning_flight(winner_flight: dict[str, np.ndarray]) -> None:
     t = winner_flight["t"] - winner_flight["t"][0]
-    fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(10.8, 7.8), sharex=True)
+    fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(6.8, 4.45), sharex=True)
 
     ax1.plot(t, winner_flight["raw_h"], color=CORAL, alpha=0.45, lw=1.2, label="ToF crudo (u.)")
     ax1.plot(t, winner_flight["ref_h"], color=AMBER, ls="--", lw=1.7, label="Referencia senoidal (0.35 Hz)")
-    ax1.plot(t, winner_flight["filt_h"], color=TEAL, lw=2.2, label="Altura filtrada (Median3 + Butter2 1.5 Hz)")
+    ax1.plot(t, winner_flight["filt_h"], color=TEAL, lw=2.2, label="Altura filtrada (Mediana3 + Butter2 1.5 Hz)")
     ax1.axhline(1000, color=CORAL, ls=":", lw=1.0, alpha=0.6, label="Tope superior (20 cm = 1000 u.)")
     ax1.set_ylabel("Altura (u. ToF)")
-    ax1.set_title("A) Seguimiento de Altura — Vuelo Ganador Median3 + Butterworth 2° (1.5 Hz)")
+    ax1.set_title("A) Seguimiento de Altura — Vuelo Ganador Mediana3 + Butterworth 2° (1.5 Hz)")
     ax1.grid(True)
     ax1.legend(loc="upper right", ncol=2)
 
     ax2.plot(t, winner_flight["filt_a"], color=EMERALD, lw=1.8, label="Ángulo relativo controlado θ (°)")
     ax2.axhline(0.0, color=NAVY, ls="--", lw=1.1, label="Consigna angular (0°)")
     ax2.set_ylabel("Ángulo (°)")
+    ax2.set_ylim(-12.0, 6.5)
     ax2.set_title("B) Estabilidad del Eje Angular (BNO055 IMUPLUS + EMA α = 0.70)")
     ax2.grid(True)
-    ax2.legend(loc="upper right")
+    ax2.legend(loc="upper right", ncol=2, fontsize=7.5)
 
     ax3.plot(t, winner_flight["pwm_l"], color=NAVY, lw=1.6, label="ESC Izquierdo (GPIO25)")
     ax3.plot(t, winner_flight["pwm_r"], color=VIOLET, lw=1.4, ls="--", label="ESC Derecho (GPIO26)")
-    ax3.axhline(58.0, color=SLATE, ls=":", lw=1.1, label="Base hover (58% = 1580 µs)")
+    ax3.axhline(58.0, color=SLATE, ls=":", lw=1.1, label="Base equilibrio (58% = 1580 µs)")
     ax3.set_xlabel("Tiempo en modo PID (s)")
     ax3.set_ylabel("PWM (%)")
     ax3.set_ylim(40, 102)
@@ -439,14 +451,14 @@ def make_fig4_winning_flight(winner_flight: dict[str, np.ndarray]) -> None:
 
 
 def make_fig5_ident_and_poles(model: dict) -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.8), gridspec_kw={"width_ratios": [1.35, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 3.85), gridspec_kw={"width_ratios": [1.35, 1.0]})
 
     ax1.plot(model["t_uni"], model["y_uni"], color=NAVY, lw=2.0, label="Altura real medida (mm físicos)")
     ax1.plot(model["t_uni"], model["y_hat"], color=CORAL, ls="--", lw=2.0,
              label=f"Modelo G(s)/G(z) (R²={model['r2']:.3f}, RMSE={model['rmse_mm']:.1f} mm)")
     ax1.set_xlabel("Tiempo (s)")
     ax1.set_ylabel("Altura física z (mm)")
-    ax1.set_title("A) Validación del Modelo Identificado vs Vuelo Real")
+    ax1.set_title("A) Validación del Modelo Identificado frente a Vuelo Real")
     ax1.grid(True)
     ax1.legend(loc="upper right")
 
@@ -481,14 +493,14 @@ def make_fig5_ident_and_poles(model: dict) -> None:
 
 def make_fig6_timeline() -> None:
     milestones = [
-        ("v0.1 · Base", "Stub seguro,\nPCB 1-capa y\nconsola 3D"),
-        ("v0.1 · Sensores", "I2C 100 kHz,\nBNO055 + VL53,\nGimbal→Cuaternión"),
-        ("V8 / V9", "Manual, Auto,\nGestos MediaPipe\ny logger CSV"),
-        ("DSP v2.0", "Reversión Kalman;\nMedian3 + EMA +\n4 rutinas 1-clic"),
-        ("Suite 5 Filtros", "Fix failsafe ESC\n(FILTER,0..4 sin\nreset) + SSE live"),
-        ("Ganador Final", "Butter2 (1.5 Hz)\nen flash ESP32 +\nModelado 2-DOF"),
+        ("v0.1 · Base", "Base segura,\nPCB monocapa y\nconsola 3D"),
+        ("v0.1 · Sensores", "I²C 100 kHz,\nBNO055 + VL53,\nCardán→Cuaternión"),
+        ("V8 / V9", "Manual, Auto,\nGestos MediaPipe\ny registro CSV"),
+        ("DSP v2.0", "Reversión Kalman;\nMediana3 + EMA +\n4 rutinas 1-clic"),
+        ("Suite 5 Filtros", "Solución protección ESC\n(FILTER,0..4 sin\nreinicio) + SSE en vivo"),
+        ("Ganador Final", "Butter2 (1.5 Hz)\nen memoria ESP32 +\nModelado 2-DOF"),
     ]
-    fig, ax = plt.subplots(figsize=(12.0, 3.0))
+    fig, ax = plt.subplots(figsize=(12.0, 2.35))
     ax.set_xlim(-0.5, len(milestones) - 0.5)
     ax.set_ylim(-1.1, 1.25)
     ax.axis("off")
